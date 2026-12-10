@@ -1,0 +1,31 @@
+<section class="map-section" aria-label="地圖檢視">
+  <div class="map-tabs" role="tablist">
+    <button type="button" class="map-tab active" data-map-tab="google">Google 地圖</button>
+    <button type="button" class="map-tab" data-map-tab="amap">高德地圖</button>
+  </div>
+
+  <div class="map-stage">
+    <div id="map-pane-google" class="map-pane active">
+      <div id="google-map-canvas" class="map-canvas"></div>
+      <div id="google-map-placeholder" class="map-placeholder">
+        <p class="placeholder-title">Google 互動路線圖</p>
+        <p class="placeholder-desc">填入 Google Maps API Key 後，顯示建議路線、替代路線及實時路況顏色。</p>
+        <button type="button" class="btn-primary-sm" data-open-settings>設定 API Key</button>
+      </div>
+    </div>
+
+    <div id="map-pane-amap" class="map-pane">
+      <div id="amap-map-canvas" class="map-canvas"></div>
+      <div id="amap-map-placeholder" class="map-placeholder">
+        <p class="placeholder-title">高德互動路線圖</p>
+        <p class="placeholder-desc" id="amap-placeholder-desc">
+          高德香港 API 需企業境外配額；建議直接一鍵跳轉高德 App 查看實時路線，或於設定填入付費 JS Key。
+        </p>
+        <div class="placeholder-actions">
+          <button type="button" class="btn-primary-sm" data-open-settings>設定高德 Key</button>
+          <a class="btn-secondary-sm" id="btn-amap-mid" href="#" target="_blank" rel="noopener">打開高德 App</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

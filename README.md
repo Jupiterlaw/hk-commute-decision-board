@@ -18,21 +18,26 @@
 
 ---
 
-## 專案結構
+## 專案結構（Astro + TypeScript）
 
 | 檔案 | 用途 |
 |---|---|
-| `index.html` / `styles.css` / `app.js` | 純靜態手機優先單頁應用（Zero-build，直接託管即可用） |
-| `manifest.webmanifest` / `icon.svg` | iPhone Safari「加入主畫面」PWA 配置 |
+| `src/pages/index.astro` | 主頁排版與 Astro 元件組裝 |
+| `src/components/*.astro` | `TopBar`、`DecisionCards`、`MapTabs`、`BottomNav`、`SettingsModal` |
+| `src/lib/` | `places.ts`（座標與字典）、`coord.ts`（WGS-84→GCJ-02/Polyline）、`commute.ts`（三方邏輯） |
+| `src/styles/global.css` | 手機單手優先設計樣式 |
+| `public/` | `manifest.webmanifest`、`icon.svg`、`.nojekyll`（iPhone PWA 配置） |
+| `.github/workflows/deploy.yml` | GitHub Actions 自動建置並部署至 GitHub Pages |
 | [`AGENTS.md`](./AGENTS.md) | **AI Agent 交接規範**：硬約束、測試與部署指引 |
 | [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) | **端到端工作流**：Phase 0 → Phase 3 狀態追蹤 |
 | [`docs/SPEC.md`](./docs/SPEC.md) | **產品與技術規格**：起終點座標、UI 設計、座標轉換及降級策略 |
-| [`docs/DATA_SOURCES.md`](./docs/DATA_SOURCES.md) | **數據源實測紀錄**：政府 XML、Google Routes API、高德 CORS 驗證 |
+| [`docs/DATA_SOURCES.md`](./docs/DATA_SOURCES.md) | **數據源實測紀錄**：政府 XML、Google Routes API、高德政策實測 |
 
 ---
 
-## 本地執行 & 金鑰安全機制
+## 本地開發 & 金鑰安全機制
 
 - 本專案**不保存任何 API Key**，所有 Key 均透過頁面右上角 ⚙️ 設定寫入瀏覽器 `localStorage`。
-- 亦支援透過私密書籤 URL Hash 匯入（載入後會自動從網址欄清除）：`#gkey=YOUR_GOOGLE_KEY&akey=YOUR_AMAP_WEB_KEY`
-- 本地預覽：`python -m http.server 8765` → 開啟 `http://127.0.0.1:8765`
+- 亦支援透過私密書籤 URL Hash 匯入（載入後會自動從網址欄清除）：`#gkey=YOUR_GOOGLE_KEY`
+- 本地開發：`npm install && npm run dev`
+- 靜態建置：`npm run build`（輸出至 `dist/`）

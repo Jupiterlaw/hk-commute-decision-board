@@ -1,7 +1,7 @@
 {
   "name": "香港通勤路線決策",
   "short_name": "路線決策",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",

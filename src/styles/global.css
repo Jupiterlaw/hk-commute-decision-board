@@ -23,7 +23,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   background: var(--bg);
@@ -43,7 +44,6 @@ html, body {
   padding-bottom: calc(82px + var(--safe-bottom));
 }
 
-/* Top Bar */
 .topbar {
   position: sticky;
   top: 0;
@@ -161,7 +161,6 @@ html, body {
   white-space: nowrap;
 }
 
-/* Main Content */
 .content {
   padding: 12px 14px;
   display: flex;
@@ -234,7 +233,6 @@ html, body {
   white-space: nowrap;
 }
 
-/* Gov N05 Grid */
 .gov-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -318,7 +316,6 @@ html, body {
   border-radius: 8px;
 }
 
-/* Route List (Google & Amap) */
 .route-list {
   display: flex;
   flex-direction: column;
@@ -378,7 +375,6 @@ html, body {
 .delay-warn { color: var(--red); }
 .delay-ok { color: var(--green); }
 
-/* Empty / Error State */
 .empty-state {
   display: flex;
   align-items: center;
@@ -409,7 +405,6 @@ html, body {
   color: var(--ink-secondary);
 }
 
-/* Map Section */
 .map-section {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -496,7 +491,8 @@ html, body {
   gap: 8px;
 }
 
-.btn-primary-sm, .btn-secondary-sm {
+.btn-primary-sm,
+.btn-secondary-sm {
   font-size: 13px;
   font-weight: 600;
   padding: 8px 14px;
@@ -517,7 +513,6 @@ html, body {
   color: var(--ink);
 }
 
-/* Sticky Bottom Bar */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -558,7 +553,6 @@ html, body {
   color: #ffffff;
 }
 
-/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;

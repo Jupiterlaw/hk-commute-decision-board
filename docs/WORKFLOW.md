@@ -32,10 +32,10 @@
 - 實測確認 Google `Routes API v2` 與高德 `v3/direction/driving` 均支援瀏覽器 CORS，決定採純靜態無後端方案，Key 存於瀏覽器 `localStorage`。
 - 同時支援「去程 / 回程」切換（回程自動提示無 N05）。
 
-## Phase 2：MVP 靜態應用開發（✅ 已完成）
+## Phase 2：Astro + TypeScript 靜態應用開發（✅ 已完成）
 
-- 完成 `index.html`、`styles.css`、`app.js`、`manifest.webmanifest`、`icon.svg`。
-- 完成 3 層單欄 UI：政府 N05 走廊比較卡、Google 路線卡（Routes API + DirectionsService 自動降級）、高德路線卡（Web API / 跳轉降級）、分頁獨立地圖、底部一鍵 App 導航。
+- 已重構為 Astro + TypeScript 元件化架構（`src/pages/index.astro`、`src/components/*`、`src/lib/*`、`public/*`），並加入 `.github/workflows/deploy.yml` 自動建置。
+- 完成 3 層單欄 UI：政府 N05 走廊比較卡、Google 路線卡（Routes API + DirectionsService 自動降級）、高德路線卡（含 2026/10/30 香港境外配額提示及一鍵跳轉高德 App）、分頁獨立地圖、底部一鍵 App 導航。
 - 內置 WGS-84 → GCJ-02 座標轉換，保證高德座標及一鍵導航準確性。
 
 ## Phase 3：上線部署 & 實車測試（進行中）
