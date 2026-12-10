@@ -1,6 +1,7 @@
 # 香港通勤路線決策頁（HK Commute Decision Board）
 
-> 狀態：**Phase 2 — MVP 已實作（純前端零後端，待填入 Key 實測及部署上線）**
+> 狀態：**Phase 3 — 已部署上線至 GitHub Pages**
+> 線上網址：**https://jupiterlaw.github.io/hk-commute-decision-board/**
 > 最後更新：10/12/2026（Asia/Hong_Kong）
 > 擁有者：Jupiter Law
 

@@ -14,7 +14,7 @@
 [Phase 2: MVP 靜態應用開發]   ✅ 已完成 (10/12/2026)
         │
         ▼
-[Phase 3: 上線部署 & 實車測試] ⏳ 待部署與 Key 安全鎖定
+[Phase 3: 上線部署 & 實車測試] ✅ 已部署 GitHub Pages（待手機實測 & 鎖 Referrer）
 ```
 
 ---
@@ -38,10 +38,10 @@
 - 完成 3 層單欄 UI：政府 N05 走廊比較卡、Google 路線卡（Routes API + DirectionsService 自動降級）、高德路線卡（Web API / 跳轉降級）、分頁獨立地圖、底部一鍵 App 導航。
 - 內置 WGS-84 → GCJ-02 座標轉換，保證高德座標及一鍵導航準確性。
 
-## Phase 3：上線部署 & 實車測試（⏳ 待進行）
+## Phase 3：上線部署 & 實車測試（進行中）
 
-| 步驟 | 動作 | 負責人 |
-|---|---|---|
-| 3.1 | 選擇託管方案（Cloudflare Pages / Vercel 支援 Private Repo；或轉 Public 用 GitHub Pages） | Jupiter |
-| 3.2 | 取得正式 HTTPS 網址後，於 Google Cloud Console 加上網站 Referrer 限制 | Jupiter |
-| 3.3 | 在手機輸入 Google / 高德 Key 並儲存至 `localStorage`，加入主畫面實測 | Jupiter |
+| 步驟 | 動作 | 狀態 | 負責人 |
+|---|---|---|---|
+| 3.1 | 轉 Public 並啟用 GitHub Pages（`https://jupiterlaw.github.io/hk-commute-decision-board/`） | ✅ 已完成 | WorkBuddy |
+| 3.2 | 於 Google Cloud Console 為 Key 加上 Referrer 白名單（`https://jupiterlaw.github.io/*`） | ⏳ 待設定 | Jupiter |
+| 3.3 | 在 iPhone Safari 填入 Google / 高德 Key 並加入主畫面實測 | ⏳ 待實測 | Jupiter |

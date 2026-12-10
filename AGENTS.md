@@ -15,8 +15,8 @@
 
 ## 2. 當前狀態（截至 10/12/2026）
 
-- **目前階段**：`Phase 2（MVP 已開發完成）` → 待 Jupiter 於手機實測填入 API Key，並決定是否開啟 GitHub Pages / Cloudflare Pages 部署（Phase 3）。
-- **已實作檔案**：`index.html`、`styles.css`、`app.js`、`manifest.webmanifest`、`icon.svg`。
+- **目前階段**：`Phase 3（已部署 GitHub Pages）` — 永久網址：`https://jupiterlaw.github.io/hk-commute-decision-board/`（Repo 已設為 Public）。
+- **已實作檔案**：`index.html`、`styles.css`、`app.js`、`manifest.webmanifest`、`icon.svg`、`.nojekyll`。
 - **實測結論**：
   - 政府 `Journeytimev2.xml`、Google `routes.googleapis.com`、高德 `restapi.amap.com` **三者皆支援瀏覽器 CORS**，故整個專案採純靜態零後端架構。
   - Google Maps 計價採 2025 年 3 月新制，程式特意使用 `routingPreference: "TRAFFIC_AWARE"`（Pro SKU 每月 5,000 次免費），避免誤觸 Enterprise 級 `TRAFFIC_AWARE_OPTIMAL`（每月僅 1,000 次免費）。
