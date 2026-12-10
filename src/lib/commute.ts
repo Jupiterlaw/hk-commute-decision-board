@@ -25,6 +25,15 @@ interface ParsedRoute {
   path: LatLng[];
 }
 
+interface GovRecord {
+  destId: string;
+  captureDate: string;
+  type: string;
+  data: string;
+  colourId: string;
+  desc: string;
+}
+
 declare global {
   interface Window {
     google?: any;
@@ -44,6 +53,8 @@ const state = {
   googleMarkers: [] as any[],
   googleRoutes: [] as ParsedRoute[],
   selectedGoogleIdx: 0,
+  govRecords: [] as GovRecord[],
+  govStatus: 'loading' as 'loading' | 'ok' | 'error' | 'none',
   googleScriptLoadedForKey: null as string | null,
   amapMap: null as any,
   amapTrafficLayer: null as any,
@@ -116,6 +127,114 @@ function escapeHtml(s: unknown): string {
   }[c] || c));
 }
 
+function renderDecisionSummary(): void {
+  const hero = document.getElementById('decision-summary') as HTMLElement | null;
+  const sourceEl = document.getElementById('decision-source');
+  const updatedEl = document.getElementById('decision-updated');
+  const routeEl = document.getElementById('decision-route');
+  const conditionEl = document.getElementById('decision-condition');
+  const minutesEl = document.getElementById('decision-minutes');
+  const durationEl = document.getElementById('decision-duration');
+  const durationNoteEl = document.getElementById('decision-duration-note');
+  const arrivalEl = document.getElementById('decision-arrival');
+  const deltaEl = document.getElementById('decision-delta');
+  const incidentEl = document.getElementById('decision-incident') as HTMLElement | null;
+  const emptyEl = document.getElementById('decision-empty') as HTMLElement | null;
+  const emptyMessageEl = document.getElementById('decision-empty-message');
+  if (!hero || !sourceEl || !updatedEl || !routeEl || !conditionEl || !minutesEl || !durationEl || !durationNoteEl || !arrivalEl || !deltaEl) return;
+
+  const numericGov = state.govRecords
+    .filter((record) => record.type === '1' && /^\d+$/.test(record.data))
+    .map((record) => ({
+      ...record,
+      minutes: parseInt(record.data, 10),
+    }))
+    .sort((a, b) => a.minutes - b.minutes);
+  const winner = state.govStatus === 'ok' ? numericGov[0] : undefined;
+  const nextGov = numericGov[1];
+  const incidentRecords = state.govRecords.filter((record) => record.type === '2');
+  const setDelta = (text: string, variant: 'good' | 'neutral' | 'warn' | 'bad' = 'neutral') => {
+    deltaEl.textContent = text;
+    deltaEl.className = `decision-delta is-${variant}`;
+  };
+  const setArrival = (minutes: number) => {
+    const eta = fmtTime(new Date(Date.now() + minutes * 60_000));
+    arrivalEl.innerHTML = `預計 <strong>${eta}</strong> 到達`;
+  };
+  const setIncident = (text: string) => {
+    if (!incidentEl) return;
+    incidentEl.textContent = text;
+    incidentEl.hidden = !text;
+  };
+
+  hero.classList.remove('is-loading', 'is-error');
+  setIncident('');
+  if (emptyEl) emptyEl.hidden = true;
+
+  if (winner) {
+    const routeName = DEST_LABEL[winner.destId] || winner.destId;
+    const traffic = COLOUR_MAP[winner.colourId] || { label: '路況未知', cls: 'status-gray' };
+    sourceEl.textContent = '建議走廊 · 政府 N05';
+    updatedEl.textContent = `更新 ${winner.captureDate ? winner.captureDate.slice(11, 16) : fmtTime()}`;
+    routeEl.textContent = routeName;
+    conditionEl.textContent = `${traffic.label} · N05 至沙田`;
+    conditionEl.className = `decision-condition ${traffic.cls}`;
+    minutesEl.textContent = String(winner.minutes);
+    durationNoteEl.textContent = 'N05 路段';
+    durationEl.setAttribute('aria-label', `N05 至沙田路段時間 ${winner.minutes} 分鐘，非全程時間`);
+    arrivalEl.textContent = 'N05 至沙田路段 · 非全程時間';
+    if (nextGov && nextGov.minutes > winner.minutes) {
+      setDelta(`快 ${nextGov.minutes - winner.minutes} 分鐘`, 'good');
+    } else {
+      setDelta(numericGov.length > 1 ? '兩條路時間相若' : '政府即時數據', 'neutral');
+    }
+    const incidentText = incidentRecords
+      .map((record) => {
+        const label = DEST_LABEL[record.destId] || record.destId;
+        const message = INCIDENT_MAP[record.data] || record.desc || '特別交通提示';
+        return `${label}：${message}`;
+      })
+      .join('；');
+    setIncident(incidentText);
+    return;
+  }
+
+  const googleRoute = state.googleRoutes[state.selectedGoogleIdx] || state.googleRoutes[0];
+  if (googleRoute) {
+    sourceEl.textContent = state.direction === 'inbound' ? '回程預測 · Google' : 'Google 路況預測';
+    updatedEl.textContent = `更新 ${fmtTime()}`;
+    routeEl.textContent = googleRoute.summary || 'Google 建議路線';
+    conditionEl.textContent = googleRoute.delayMin > 2 ? `較平時慢 ${googleRoute.delayMin} 分鐘` : 'Google 即時路況預測';
+    conditionEl.className = `decision-condition ${googleRoute.delayMin > 2 ? 'status-yellow' : 'status-green'}`;
+    minutesEl.textContent = String(googleRoute.minutes);
+    durationNoteEl.textContent = '全程預測';
+    durationEl.setAttribute('aria-label', `預計全程行車時間 ${googleRoute.minutes} 分鐘`);
+    setArrival(googleRoute.minutes);
+    setDelta(googleRoute.delayMin > 2 ? `慢 ${googleRoute.delayMin} 分鐘` : '路況接近正常', googleRoute.delayMin > 2 ? 'warn' : 'good');
+    if (state.govStatus === 'error') hero.classList.add('is-error');
+    return;
+  }
+
+  const noDataMessage = state.govStatus === 'error'
+    ? '政府路況暫時無法讀取；可設定 Google Key 作預測備援。'
+    : state.direction === 'inbound'
+      ? '回程沒有政府 N05 感應器；設定 Google Key 取得預測。'
+      : '路線時間暫時未可用；設定 Google Key 作預測備援。';
+  sourceEl.textContent = state.govStatus === 'error' ? '即時資料暫不可用' : '等待路況數據';
+  updatedEl.textContent = state.govStatus === 'error' ? '來源未連線' : '未設定地圖 Key';
+  routeEl.textContent = '未取得可用路線';
+  conditionEl.textContent = state.govStatus === 'error' ? '可以稍後重試' : '政府及地圖資料狀態';
+  conditionEl.className = 'decision-condition status-gray';
+  minutesEl.textContent = '--';
+  durationNoteEl.textContent = '暫無全程預測';
+  durationEl.setAttribute('aria-label', '暫無全程行車時間預測');
+  arrivalEl.textContent = '設定 Google Key 後顯示預計到達時間';
+  setDelta('等待連接', 'neutral');
+  if (emptyEl) emptyEl.hidden = false;
+  if (emptyMessageEl) emptyMessageEl.textContent = noDataMessage;
+  if (state.govStatus === 'error') hero.classList.add('is-error');
+}
+
 function updateDeepLinks(): void {
   const { from, to } = getEndpoints();
   const googleUrl = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=driving`;
@@ -137,8 +256,10 @@ async function fetchGovN05(): Promise<void> {
   const govTimeEl = document.getElementById('gov-capture-time')!;
 
   if (state.direction === 'inbound') {
+    state.govRecords = [];
+    state.govStatus = 'none';
     govTimeEl.textContent = '無對應';
-    govBody.innerHTML = `<div class="gov-notice">回程（火炭 → 林村）無政府 N05 顯示器（N05 僅設於大埔公路東行往沙田方向）。請參考下方 Google / 高德路線。</div>`;
+    govBody.innerHTML = `<div class="gov-notice">回程（火炭 → 林村）沒有政府 N05 感應器；以下以 Google 預測或高德 App 為參考。</div>`;
     return;
   }
 
@@ -152,6 +273,8 @@ async function fetchGovN05(): Promise<void> {
     );
 
     if (!items.length) {
+      state.govRecords = [];
+      state.govStatus = 'none';
       govTimeEl.textContent = '無數據';
       govBody.innerHTML = `<div class="gov-notice">目前 XML 未見 N05 紀錄。</div>`;
       return;
@@ -165,6 +288,8 @@ async function fetchGovN05(): Promise<void> {
       colourId: node.querySelector('COLOUR_ID')?.textContent?.trim() || '',
       desc: node.querySelector('JOURNEY_DESC')?.textContent?.trim() || '',
     }));
+    state.govRecords = records;
+    state.govStatus = 'ok';
 
     const firstDate = records[0].captureDate;
     govTimeEl.textContent = firstDate ? `更新 ${firstDate.slice(11, 16)}` : '';
@@ -211,6 +336,8 @@ async function fetchGovN05(): Promise<void> {
       })
       .join('');
   } catch (err: any) {
+    state.govRecords = [];
+    state.govStatus = 'error';
     govTimeEl.textContent = '失敗';
     govBody.innerHTML = `<div class="gov-notice">讀取政府數據失敗：${escapeHtml(err?.message || err)}</div>`;
   }
@@ -346,6 +473,7 @@ function renderGoogleRoutes(): void {
     el.addEventListener('click', () => {
       state.selectedGoogleIdx = parseInt(el.dataset.googleRouteIdx || '0', 10);
       renderGoogleRoutes();
+      renderDecisionSummary();
       drawGoogleMapRoutes();
     });
   });
@@ -407,6 +535,8 @@ async function refreshGoogle(): Promise<void> {
   const body = document.getElementById('google-body')!;
   const placeholder = document.getElementById('google-map-placeholder') as HTMLElement;
   const key = state.keys.googleKey?.trim();
+  state.googleRoutes = [];
+  state.selectedGoogleIdx = 0;
 
   if (!key) {
     badge.textContent = '未設 Key';
@@ -616,6 +746,7 @@ async function refreshAll(): Promise<void> {
   updateDeepLinks();
 
   await Promise.allSettled([fetchGovN05(), refreshGoogle(), refreshAmap()]);
+  renderDecisionSummary();
 
   dot.className = 'badge-live';
   document.getElementById('last-updated')!.textContent = `已刷新 ${fmtTime()}`;

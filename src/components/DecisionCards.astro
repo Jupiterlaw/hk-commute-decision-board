@@ -1,9 +1,37 @@
-<section class="decision-section" aria-label="3秒決策摘要">
+<section class="decision-section" aria-label="通勤決策摘要">
+  <article class="decision-hero" id="decision-summary" aria-live="polite">
+    <div class="decision-hero-head">
+      <span class="decision-source" id="decision-source">正在讀取路況</span>
+      <span class="decision-updated"><i class="decision-dot"></i><span id="decision-updated">即時更新</span></span>
+    </div>
+    <div class="decision-main">
+      <div class="decision-route-copy">
+        <h2 id="decision-route">整理最佳路線中…</h2>
+        <p class="decision-condition" id="decision-condition">比較政府 N05 與地圖預測</p>
+      </div>
+      <div class="decision-duration" id="decision-duration" aria-label="路線時間">
+        <div class="decision-duration-value">
+          <strong id="decision-minutes">--</strong><span>分</span>
+        </div>
+        <span class="decision-duration-note" id="decision-duration-note">路段指標</span>
+      </div>
+    </div>
+    <div class="decision-foot">
+      <span class="decision-arrival" id="decision-arrival">預計到達 --:--</span>
+      <span class="decision-delta" id="decision-delta">等待數據</span>
+    </div>
+    <div class="decision-incident" id="decision-incident" hidden></div>
+    <div class="decision-empty" id="decision-empty" hidden>
+      <span id="decision-empty-message">請設定 Google Maps Key 以取得路線預測。</span>
+      <button type="button" class="btn-inline" id="decision-settings" data-open-settings>設定 Key</button>
+    </div>
+  </article>
+
   <article class="card card-gov" id="card-gov">
     <div class="card-head">
       <div class="card-title-row">
-        <span class="tag tag-gov">政府 N05</span>
-        <span class="card-subtitle">大埔公路東行近廣福邨 → 沙田</span>
+        <span class="tag tag-gov">政府實測</span>
+        <span class="card-subtitle">N05 · 大埔公路東行 → 沙田</span>
       </div>
       <span class="meta-time" id="gov-capture-time">--:--</span>
     </div>
@@ -15,15 +43,15 @@
   <article class="card card-google" id="card-google">
     <div class="card-head">
       <div class="card-title-row">
-        <span class="tag tag-google">Google Maps</span>
-        <span class="card-subtitle">全程實時路況預測</span>
+        <span class="tag tag-google">Google</span>
+        <span class="card-subtitle">實時路況預測</span>
       </div>
       <span class="meta-time" id="google-status-badge">待檢查</span>
     </div>
     <div id="google-body">
       <div class="empty-state">
         <p>尚未設定 Google Maps API Key。</p>
-        <button type="button" class="btn-inline" data-open-settings>填入 Key 即時顯示</button>
+        <button type="button" class="btn-inline" data-open-settings>填入 Key</button>
       </div>
     </div>
   </article>
@@ -32,13 +60,13 @@
     <div class="card-head">
       <div class="card-title-row">
         <span class="tag tag-amap">高德地圖</span>
-        <span class="card-subtitle">第二路線意見（GCJ-02）</span>
+        <span class="card-subtitle">第二路線意見</span>
       </div>
       <span class="meta-time" id="amap-status-badge">待檢查</span>
     </div>
     <div id="amap-body">
       <div class="empty-state">
-        <p>使用高德 App 跳轉模式（免境外配額）。</p>
+        <p>可直接跳轉高德 App 查看路況。</p>
       </div>
     </div>
   </article>

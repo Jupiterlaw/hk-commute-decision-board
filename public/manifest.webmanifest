@@ -3,8 +3,8 @@
   "short_name": "路線決策",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#fffdf5",
+  "theme_color": "#fffdf5",
   "icons": [
     {
       "src": "./icon.svg",

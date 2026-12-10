@@ -1,10 +1,15 @@
-<footer class="bottom-nav">
+<footer class="bottom-nav" aria-label="快速導航">
   <a class="nav-btn nav-google" id="btn-nav-google" href="#" target="_blank" rel="noopener">
-    <span class="nav-icon">📍</span>
-    <span>Google Maps 導航</span>
+    <span class="nav-google-mark" aria-hidden="true">G</span>
+    <span>開始導航</span>
+    <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
   </a>
-  <a class="nav-btn nav-amap" id="btn-nav-amap" href="#" target="_blank" rel="noopener">
-    <span class="nav-icon">🧭</span>
-    <span>高德地圖 導航</span>
+  <a class="nav-btn nav-amap" id="btn-nav-amap" href="#" target="_blank" rel="noopener" aria-label="用高德地圖導航" title="用高德地圖導航">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.5 8.5-2.1 5.4-5.4 2.1 2.1-5.4z" />
+    </svg>
   </a>
 </footer>
