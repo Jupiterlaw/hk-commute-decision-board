@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="路線決策" />
+  <title>香港通勤路線決策 | 林村 ⇄ 火炭</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="route-title-wrap">
+          <span class="badge-live" id="global-status-dot" title="狀態"></span>
+          <h1 class="route-title" id="route-title">林村南華莆 → 火炭華聯</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btn-refresh" aria-label="重新整理">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-settings" aria-label="API 設定">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="topbar-sub">
+        <div class="direction-switch" role="tablist" aria-label="行車方向">
+          <button type="button" class="dir-pill active" data-dir="outbound">去程（往火炭）</button>
+          <button type="button" class="dir-pill" data-dir="inbound">回程（返林村）</button>
+        </div>
+        <span class="last-updated" id="last-updated">載入中…</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Layer 1: 3-Second Decision Summary -->
+      <section class="decision-section" aria-label="3秒決策摘要">
+        <!-- Card 1: HK Gov N05 -->
+        <article class="card card-gov" id="card-gov">
+          <div class="card-head">
+            <div class="card-title-row">
+              <span class="tag tag-gov">政府 N05</span>
+              <span class="card-subtitle">大埔公路東行近廣福邨 → 沙田</span>
+            </div>
+            <span class="meta-time" id="gov-capture-time">--:--</span>
+          </div>
+          <div id="gov-body" class="gov-grid">
+            <div class="skeleton">讀取運輸署實時數據…</div>
+          </div>
+        </article>
+
+        <!-- Card 2: Google Maps -->
+        <article class="card card-google" id="card-google">
+          <div class="card-head">
+            <div class="card-title-row">
+              <span class="tag tag-google">Google Maps</span>
+              <span class="card-subtitle">全程實時路況預測</span>
+            </div>
+            <span class="meta-time" id="google-status-badge">待檢查</span>
+          </div>
+          <div id="google-body">
+            <div class="empty-state">
+              <p>尚未設定 Google Maps API Key。</p>
+              <button type="button" class="btn-inline" data-open-settings>填入 Key 即時顯示</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Amap / Gaode -->
+        <article class="card card-amap" id="card-amap">
+          <div class="card-head">
+            <div class="card-title-row">
+              <span class="tag tag-amap">高德地圖</span>
+              <span class="card-subtitle">第二路線意見（GCJ-02）</span>
+            </div>
+            <span class="meta-time" id="amap-status-badge">待檢查</span>
+          </div>
+          <div id="amap-body">
+            <div class="empty-state">
+              <p>未設定高德 Web Key。可直接用底部按鈕跳轉高德 App。</p>
+              <button type="button" class="btn-inline" data-open-settings>設定高德 Key（可選）</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Layer 2: Map Tabs (Never overlaid) -->
+      <section class="map-section" aria-label="地圖檢視">
+        <div class="map-tabs" role="tablist">
+          <button type="button" class="map-tab active" data-map-tab="google">Google 地圖</button>
+          <button type="button" class="map-tab" data-map-tab="amap">高德地圖</button>
+        </div>
+
+        <div class="map-stage">
+          <div id="map-pane-google" class="map-pane active">
+            <div id="google-map-canvas" class="map-canvas"></div>
+            <div id="google-map-placeholder" class="map-placeholder">
+              <p class="placeholder-title">Google 互動路線圖</p>
+              <p class="placeholder-desc">填入 Google Maps API Key 後，顯示建議路線、替代路線及實時路況顏色。</p>
+              <button type="button" class="btn-primary-sm" data-open-settings>設定 API Key</button>
+            </div>
+          </div>
+
+          <div id="map-pane-amap" class="map-pane">
+            <div id="amap-map-canvas" class="map-canvas"></div>
+            <div id="amap-map-placeholder" class="map-placeholder">
+              <p class="placeholder-title">高德互動路線圖</p>
+              <p class="placeholder-desc" id="amap-placeholder-desc">
+                如需喺網頁內直接睇高德地圖，請於設定填入高德 JS API Key；否則可直接用下方按鈕一鍵打開高德 App。
+              </p>
+              <div class="placeholder-actions">
+                <button type="button" class="btn-primary-sm" data-open-settings>設定高德 Key</button>
+                <a class="btn-secondary-sm" id="btn-amap-mid" href="#" target="_blank" rel="noopener">打開高德 App</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Layer 3: Sticky Bottom One-Tap Navigation -->
+    <footer class="bottom-nav">
+      <a class="nav-btn nav-google" id="btn-nav-google" href="#" target="_blank" rel="noopener">
+        <span class="nav-icon">📍</span>
+        <span>Google Maps 導航</span>
+      </a>
+      <a class="nav-btn nav-amap" id="btn-nav-amap" href="#" target="_blank" rel="noopener">
+        <span class="nav-icon">🧭</span>
+        <span>高德地圖 導航</span>
+      </a>
+    </footer>
+  </div>
+
+  <!-- Settings Drawer / Modal -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <h2 id="settings-title">API Key 設定（僅存於本機）</h2>
+        <button type="button" class="icon-btn" id="btn-close-settings" aria-label="關閉">✕</button>
+      </div>
+      <form id="settings-form" class="settings-form">
+        <p class="form-note">
+          所有金鑰只儲存於你裝置的瀏覽器 <code>localStorage</code>，絕不會上傳或寫入 Git。
+        </p>
+
+        <label class="field">
+          <span class="field-label">Google Maps API Key <span class="req">（核心）</span></span>
+          <input type="password" id="input-google-key" placeholder="AIza..." autocomplete="off" />
+          <span class="field-hint">需啟用 Maps JavaScript API 及 Routes API（或 Directions API）。</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">高德 Web 服務 Key <span class="opt">（可選・取實時分鐘）</span></span>
+          <input type="password" id="input-amap-web-key" placeholder="高德 Web服務 Key" autocomplete="off" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">高德 JS API Key <span class="opt">（可選・畫地圖）</span></span>
+            <input type="password" id="input-amap-js-key" placeholder="高德 Web端(JS API) Key" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">高德安全密鑰 <span class="opt">securityJsCode</span></span>
+            <input type="password" id="input-amap-js-secret" placeholder="對應安全密鑰" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-danger-ghost" id="btn-clear-keys">清除本機 Key</button>
+          <button type="submit" class="btn-primary">儲存並重新查詢</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
