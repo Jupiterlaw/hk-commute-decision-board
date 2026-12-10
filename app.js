@@ -627,9 +627,16 @@
           })
           .join('')}</div>`;
       } catch (err) {
-        badge.textContent = '異常';
-        body.innerHTML = `<div class="empty-state"><p>高德 API 錯誤：${escapeHtml(err.message)}</p><button type="button" class="btn-inline" data-open-settings>檢查 Key</button></div>`;
-        bindSettingsTriggers(body);
+        const msg = String(err.message || '');
+        if (msg.includes('USER_ABROAD_DAILY_QUERY_OVER_LIMIT')) {
+          badge.textContent = '香港配額受限';
+          const amapAppUrl = document.getElementById('btn-nav-amap').href;
+          body.innerHTML = `<div class="empty-state"><p>高德 2026/10 起將香港劃為境外計費（個人免費帳號無香港路徑 API 額度）。</p><a class="btn-inline" style="text-decoration:none" href="${escapeHtml(amapAppUrl)}" target="_blank" rel="noopener">打開高德 App</a></div>`;
+        } else {
+          badge.textContent = '異常';
+          body.innerHTML = `<div class="empty-state"><p>高德 API 錯誤：${escapeHtml(msg)}</p><button type="button" class="btn-inline" data-open-settings>檢查 Key</button></div>`;
+          bindSettingsTriggers(body);
+        }
       }
     }
 

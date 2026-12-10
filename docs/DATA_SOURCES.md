@@ -28,7 +28,11 @@
 
 ## 3. 高德地圖
 
-- **CORS 實測**：`https://restapi.amap.com/v3/direction/driving` 回傳 `Access-Control-Allow-Origin: *`，支援前端直連。
+- **2026-10-30 新政實測踩坑（重要）**：
+  - 高德公告（`yunyingcelue20261008`）自 2026/10/30 起將**中國香港、中國澳門、中國台灣**納入獨立境外計費體系（OMNIPATH PTE. LTD.），需購境外流量包或預充（起充 ¥12,000）。
+  - 實測結果：個人免費開發者 Key 調用香港路線規劃回傳 **`USER_ABROAD_DAILY_QUERY_OVER_LIMIT`**（無免費境外額度）。
+  - **實務方案**：香港場景改走 **Plan B 降級模式** —— 網頁內不依賴高德 Web API，改以標準 `wgs84ToGcj02` 轉換座標後透過免費 **URI API 一鍵跳轉高德 App** 查看實時路線及導航。
+- **CORS 實測**：`https://restapi.amap.com/v3/direction/driving` 回傳 `Access-Control-Allow-Origin: *`，支援前端直連（如有付費境外配額仍可即時啟用）。
 - **座標要求**：所有經緯度須預先由 WGS-84 轉為 **GCJ-02**（實作於 `app.js` `wgs84ToGcj02`）。
-- **無 Key 跳轉 Deep Link**：
+- **免費一鍵跳轉 Deep Link（URI API）**：
   `https://uri.amap.com/navigation?from=<lng>,<lat>,<name>&to=<lng>,<lat>,<name>&mode=car&policy=0&src=hk-commute&coordinate=gaode&callnative=1`
